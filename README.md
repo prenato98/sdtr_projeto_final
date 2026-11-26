@@ -24,7 +24,7 @@ Simulação em Python de um sistema de monitorização de 10 aquários, com medi
 ## Estrutura do repositório
 
 - `docs/` — documentação (guião da Fase I, registo do uso de IA)
-- `src/` — código
+- `code/` — código
 
 ## Estado
 
@@ -41,7 +41,7 @@ Em desenvolvimento.
 
 **Implementação**
 
-- [ ] Nó do aquário: gera leituras de nível, temperatura e pH e publica-as no broker
+- [x] Nó do aquário: gera leituras de nível, temperatura e pH e publica-as no broker
 - [ ] Simular o tempo de leitura dos sensores e o atraso do Wi-Fi (locais A e B)
 - [ ] Configurar o broker Mosquitto
 - [ ] Central de alarmes: compara as leituras com os limites
