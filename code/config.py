@@ -22,3 +22,7 @@ PRAZO_S = {"nivel": 3, "temperatura": 5, "ph": 30}
 
 # ---- Nó em silêncio: quantos períodos sem mensagem ----
 PERIODOS_SILENCIO = 3
+
+# ---- Valores simulados de cada leitura: (mínimo, máximo) ----
+# Suposição minha: valores normais de um aquário de água doce
+VALORES = {"nivel": (70, 90), "temperatura": (23, 26), "ph": (6.8, 7.6)}

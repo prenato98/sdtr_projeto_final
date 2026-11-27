@@ -1,22 +1,59 @@
 #Importação da biblioteca MQTT (comunicação com o broker) e time (para medir o tempo de transmissão de mensagens)
 import paho.mqtt.client as mqtt
 import time
+import random
+import config
 
-#Cria o cliente MQTT do nó do aquário
-no_aquario = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-#Liga o nó ao broker alojado localmente na porta 1883
-no_aquario.connect("localhost", 1883)
-# Arranca a função que trata de enviar e receber mensagens.
-no_aquario.loop_start()
+#Definir atraso de rede para um aquário no local A ou B
+def atraso_wifi_s(local):
+    #Define o mínimo, média e máximo, consoante o registado no WIFI.MS do config.py
+    minimo, media, maximo = config.WIFI_MS[local]
+    #Criação de atraso aleatório exponencial. A diferença entre a média e o mínimo é quanto um atraso fica acima do mínimo. Impede também que haja valores abaixo do mínimo.
+    atraso_ms = minimo + random.expovariate(1 / (media - minimo))
+    return atraso_ms / 1000
 
-#Variável que guarda o instante de envio
-tempo_envio = time.perf_counter_ns()
-#Publica a leitura, em QoS1 de valores de nível no tópico do aquário 007, com informação do instante de envio
-info = no_aquario.publish("aquario/007/nivel", "80;" + str(tempo_envio), qos=1)
-# Espera até o broker confirmar que recebeu (é a confirmação do QoS 1).
-info.wait_for_publish()
-print("Leitura enviada")
+#Leitura completa já com atraso do wi-fi
+def ler_e_enviar(no_aquario, numero, local, parametro):
+    tempo_inicio = time.perf_counter_ns()
+    #O tempo que o sensor de determinado parâmetro demora a medir
+    time.sleep(config.LEITURA_S[parametro])
+    #Leitura dos valores limite por parâmetro
+    minimo, maximo = config.VALORES[parametro] 
+    #Define um valor aleatório entre os limites do parâmetro, com 2 casas decimais
+    valor = round(random.uniform(minimo, maximo), 2)
+    #Atraso simulado baseado em testes reais de latências de Wi-fi
+    time.sleep(atraso_wifi_s(local))
+    topico = f"aquario/{numero:03d}/{parametro}"
+    mensagem = str(valor) + ";" + str(tempo_inicio)
+    no_aquario.publish(topico, mensagem, qos=config.QOS)
 
-#Termina a ligação
-no_aquario.disconnect()
-no_aquario.loop_stop()
+#Um nó de aquário, que corre durante x tempo ou para sempre (duracao_s = X ou duracao_s = None)
+def correr_no_aquario(numero, local, duracao_s):
+    #Cria o cliente MQTT deste nó, com nome de identificação distinto
+    no_aquario = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id = f"aquario{numero:03d}")
+    no_aquario.connect(config.BROKER, config.PORTA)
+    #Arranca a função que trata de enviar e receber mensagens.
+    no_aquario.loop_start()
+    #Guarda a hora de arranque em segundos
+    inicio = time.perf_counter()
+    #Configura para cada parâmetro o próximo envio
+    proxima = {}
+    for parametro in config.PERIODO_S:
+        proxima[parametro] = inicio
+    #Repete durante o tempo definido
+    while duracao_s is None or time.perf_counter() - inicio < duracao_s:
+        # Vê cada parâmetro, um de cada vez (como o ESP32, que lê à vez).
+        for parametro in config.PERIODO_S:
+            #Chegando ao período do parâmetro, lê o sensor e envia a leitura
+            if time.perf_counter() >= proxima[parametro]:
+                ler_e_enviar(no_aquario, numero, local, parametro)
+                #Define a hora da leitura seguinte somando o período à hora marcada anteriormente
+                proxima[parametro] += config.PERIODO_S[parametro]
+        time.sleep(0.01)
+    #Termina a ligação
+    no_aquario.disconnect()
+    no_aquario.loop_stop()
+
+# Teste: o aquário 7 (local B) corre durante 70 segundos.
+if __name__ == "__main__":
+    correr_no_aquario(7, "B", duracao_s=70)

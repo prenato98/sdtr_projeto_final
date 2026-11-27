@@ -41,8 +41,8 @@ Em desenvolvimento.
 
 **Implementação**
 
-- [x] Nó do aquário: gera leituras de nível, temperatura e pH e publica-as no broker (Teste de comunicação e leitura de nível que pode ser replicado para os outros)
-- [ ] Simular o tempo de leitura dos sensores e o atraso do Wi-Fi (locais A e B)
+- [x] Nó do aquário: gera leituras de nível, temperatura e pH e publica-as no broker
+- [x] Simular o tempo de leitura dos sensores e o atraso do Wi-Fi (locais A e B)
 - [x] Configurar o broker Mosquitto
 - [ ] Central de alarmes: compara as leituras com os limites
 - [ ] Central de alarmes: deteta nós em silêncio (3 períodos sem mensagem)
