@@ -16,7 +16,7 @@ Cada aquário tem um ESP32 que lê os três sensores.
 
 - \*O fabricante recomenda medições com um intervalo mínimo de 60 milisegundos.
 
-## Wi-Fi
+## Wi-Fi (arredondado às décimas)
 
 Medido na Fase I, através de pings.
 
