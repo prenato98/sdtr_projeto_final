@@ -1,4 +1,4 @@
-#Importação da biblioteca MQTT (comunicação com o broker) e time (para medir o tempo de transmissão de mensagens)
+#Importação da biblioteca MQTT (comunicação com o broker), time (para medir o tempo de transmissão de mensagens) e random (para gerar valores aleatórios de atraso, próximo valor de parâmetro)
 import paho.mqtt.client as mqtt
 import time
 import random
