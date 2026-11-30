@@ -15,5 +15,5 @@ Eu: reaproveitei da A3 o método de medição (instante de envio na mensagem e c
 
 ## 30 de novembro
 
-IA: Escreveu o simulador (simulador.py), que arranca os 10 nós em threads com arranque aleatório até 5 s, e as constantes de tempo de processamento. Explicou as várias partes do código.
-Eu: Decidi acrescentar tempos de processamento, para que o sistema simulado mantenha as limitações de um sistema real (valores da Tabela 4 da Fase I, estimativas). Escrevi os comentários do simulador e testei com a central e os 10 nós em simultâneo: chegaram mensagens dos 10 aquários e as latências ficaram muito abaixo dos prazos (nível: cerca de 0,1 s, temperatura: cerca de 0,8 s, pH: cerca de 1,1 s).
+IA: IA: Escreveu o simulador (simulador.py), as constantes de tempo de processamento, e o código do alarme na central e do registo em CSV. Explicou cada parte do código.
+Eu: Decidi acrescentar tempos de processamento para manter as limitações de um sistema real (valores da Tabela 4 da Fase I, estimativas). Propus limites por espécie e escolhi as 10 espécies a partir de um artigo (zooplus.pt). Decidi que os valores devem variar aos poucos e a velocidades diferentes por parâmetro, e escolhi "sim"/"nao" em vez do "0/1" proposto pela IA no ficheiro. Escrevi os comentários do código e testei: chegaram mensagens dos 10 aquários, o alarme do aquário 8 aparece uma só vez (111 ms) e o ficheiro de histórico tem as 300 leituras esperadas.

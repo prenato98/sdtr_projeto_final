@@ -3,27 +3,32 @@ import paho.mqtt.client as mqtt
 import time
 import random
 
+#Ficheiros do projeto: config (parâmetros do sistema)
 import config
 
 #Definir atraso de rede para um aquário no local A ou B
 def atraso_wifi_s(local):
-    #Define o mínimo, média e máximo, consoante o registado no WIFI.MS do config.py
+    #Define o mínimo, média e máximo, consoante o registado no WIFI_MS do config.py
     minimo, media, maximo = config.WIFI_MS[local]
     #Criação de atraso aleatório exponencial. A diferença entre a média e o mínimo é quanto um atraso fica acima do mínimo. Impede também que haja valores abaixo do mínimo.
     atraso_ms = minimo + random.expovariate(1 / (media - minimo))
     return atraso_ms / 1000
 
 #Leitura completa já com atraso do wi-fi
-def ler_e_enviar(no_aquario, numero, local, parametro):
+def ler_e_enviar(no_aquario, numero, local, parametro, valor_atual):
     tempo_inicio = time.perf_counter_ns()
     #O tempo que o sensor de determinado parâmetro demora a medir
     time.sleep(config.LEITURA_S[parametro])
     # o ESP32 processa a leitura
     time.sleep(config.PROCESSAMENTO_S[parametro])
-    #Leitura dos valores limite por parâmetro
-    minimo, maximo = config.VALORES[parametro] 
-    #Define um valor aleatório entre os limites do parâmetro, com 2 casas decimais
-    valor = round(random.uniform(minimo, maximo), 2)
+    #Limites desse parâmetro, para a espécie deste aquário
+    minimo, maximo = config.limites(numero, parametro)
+    #A velocidade de mudança dos valores do parâmetro
+    passo = (maximo - minimo) * config.PASSO_VALOR[parametro]
+    #Geração aleatória do próximo valor, se vai aumentar ou diminuir
+    valor_atual[parametro] = valor_atual[parametro] + random.uniform(-passo, passo)
+    #Arredondamento a duas casas decimais
+    valor = round(valor_atual[parametro], 2)
     #Atraso simulado baseado em testes reais de latências de Wi-fi
     time.sleep(atraso_wifi_s(local))
     topico = f"aquario/{numero:03d}/{parametro}"
@@ -43,13 +48,26 @@ def correr_no_aquario(numero, local, duracao_s):
     proxima = {}
     for parametro in config.PERIODO_S:
         proxima[parametro] = inicio
+    #Definição do valor atual de cada parâmetro (é o valor médio dos seus limites)    
+    valor_atual = {}
+    #Lista de valores forçados neste nó
+    valores_forcados = []
+    for parametro in config.PERIODO_S:
+        minimo, maximo = config.limites(numero, parametro)
+        valor_atual[parametro] = (minimo + maximo) / 2
     #Repete durante o tempo definido
     while duracao_s is None or time.perf_counter() - inicio < duracao_s:
         # Vê cada parâmetro, um de cada vez (como o ESP32, que lê à vez).
         for parametro in config.PERIODO_S:
             #Chegando ao período do parâmetro, lê o sensor e envia a leitura
             if time.perf_counter() >= proxima[parametro]:
-                ler_e_enviar(no_aquario, numero, local, parametro)
+                aq_numero = (numero, parametro)
+                if aq_numero in config.EVENTOS_FORCADOS and aq_numero not in valores_forcados:
+                    instante, valor_forcado = config.EVENTOS_FORCADOS[aq_numero]
+                    if time.perf_counter() - inicio >= instante:
+                        valor_atual[parametro] = valor_forcado
+                        valores_forcados.append(aq_numero)
+                ler_e_enviar(no_aquario, numero, local, parametro, valor_atual)
                 #Define a hora da leitura seguinte somando o período à hora marcada anteriormente
                 proxima[parametro] += config.PERIODO_S[parametro]
         time.sleep(0.01)

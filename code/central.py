@@ -1,6 +1,18 @@
 #Importação da biblioteca MQTT (comunicação com o broker) e time (para medir o tempo de transmissão de mensagens)
 import paho.mqtt.client as mqtt
 import time
+import csv
+
+#Ficheiros do projeto: config (parâmetros do sistema)
+import config
+
+#Ficheiro com o histórico das leituras recebidas
+ficheiro_csv = open("results/medicoes.csv", "w", newline="", encoding="utf-8")
+escritor_csv = csv.writer(ficheiro_csv)
+escritor_csv.writerow(["aquario", "especie", "local", "parametro", "valor", "latencia_ms", "fora_dos_limites", "alarme"])
+
+#Variável para guardar o estado dos alarmes (histerese)
+alarme_on = {}
 
 #Corre quando a ligação ao broker fica estabelecida. A subscrição é feita aqui para ser refeita se a ligação se perder e voltar.
 def on_connect(client, userdata, flags, reason_code, properties):
@@ -16,11 +28,47 @@ def on_message(client, userdata, msg):
     tempo_rececao = time.perf_counter_ns()
     #Conteúdo chega em bytes e é decodificado para string. O split separa os valores do tempo, para ambas poderem ser trabalhadas. [0] é o valor e [1] é o instante de envio. 
     partes = msg.payload.decode().split(";")
-    valor = partes[0]
+    #O valor passa a número, para poder ser comparado com os limites
+    valor = float(partes[0])
     #Latência = tempo de chegada de informação - tempo de envio. O resultado é dividido por 1 milhão para converter de nano para milissegundos.
     latencia_ms = (tempo_rececao - int(partes[1]))/ 1000000
+    #Separação do texto do tópico para obter informação isolada relativamente à espécie que está no aquário
+    partes_topico = msg.topic.split("/")
+    numero = partes_topico[1]
+    parametro = partes_topico[2]
     #Mostra o tópico, o valor e a latência
     print("Recebido:", msg.topic, valor, f"({latencia_ms:.3f} ms)")
+    #Vai buscar os limites de parâmetro para cada espécie
+    minimo, maximo = config.limites(int(numero), parametro)
+    #Vai buscar a espécie correspondente ao número do aquário
+    especie = config.ESPECIE_AQUARIO[int(numero)]
+
+    #Criação de identificador múmero de aquário-parametro
+    aq_parametro = (numero, parametro)
+    fora_dos_limites = valor < minimo or valor > maximo
+    #Verificação de ativação de alarme
+    alarme_ativo = alarme_on.get(aq_parametro, False)
+    #Deteção se houve ou não alarme - para CSV
+    alarme_novo = "nao"
+    #Ativar alarme se estiver fora dos limites e o alarme não estiver ativo
+    if fora_dos_limites and not alarme_ativo:
+        alarme_on[aq_parametro] = True
+        alarme_novo = "sim"
+        print(f"ALARME: aquário {numero} ({especie}), {parametro} = {valor} fora dos limites ({minimo} a {maximo}) [{latencia_ms:.0f} ms desde o início da leitura]")
+    #Valores voltaram a estar dentro dos limites
+    if not fora_dos_limites and alarme_ativo:
+        alarme_on[aq_parametro] = False
+        print(f"NORMAL: aquário {numero} ({especie}), {parametro} = {valor} voltou aos limites")
+    #Deteção do local - para CSV
+    local = "B"
+    if int(numero) in config.AQUARIOS_LOCAL_A:
+        local = "A"
+    #Deteção dos limites - para CSV
+    fora = "nao"
+    if fora_dos_limites:
+        fora = "sim"
+    escritor_csv.writerow([numero, especie, local, parametro, valor, round(latencia_ms, 3), fora, alarme_novo])
+    ficheiro_csv.flush()
 
 # Cria o cliente MQTT: é a central de alarmes.
 central = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
@@ -35,3 +83,5 @@ try:
     central.loop_forever()
 except KeyboardInterrupt:
     pass
+
+ficheiro_csv.close()

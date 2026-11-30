@@ -23,10 +23,6 @@ PRAZO_S = {"nivel": 3, "temperatura": 5, "ph": 30}
 # ---- Nó em silêncio: quantos períodos sem mensagem ----
 PERIODOS_SILENCIO = 3
 
-# ---- Valores simulados de cada leitura: (mínimo, máximo) ----
-# Suposição minha: valores normais de um aquário de água doce
-VALORES = {"nivel": (70, 90), "temperatura": (23, 26), "ph": (6.8, 7.6)}
-
 # ---- Cada nó arranca num momento aleatório entre 0 e este valor (segundos) ----
 ARRANQUE_MAX_S = 5
 
@@ -37,3 +33,32 @@ PROCESSAMENTO_S = {"nivel": 0.030, "temperatura": 0.060, "ph": 0.100}
 REDE_BROKER_CENTRAL_S = 0.050
 PROCESSAMENTO_CENTRAL_S = {"nivel": 0.030, "temperatura": 0.040, "ph": 0.060}
 NOTIFICACAO_S = 0.400
+
+# Limites de alarme por espécie (mínimo, máximo). Temperatura e pH: zooplus.pt (artigo "Peixes de aquário: as dez espécies favoritas"); Nível: suposição, porque o artigo não o refere.
+LIMITES_ESPECIE = {
+    "guppy":     {"nivel": (75, 95), "temperatura": (24, 27), "ph": (6.0, 7.5)},
+    "neon":      {"nivel": (75, 95), "temperatura": (20, 26), "ph": (5.0, 6.8)},
+    "platy":     {"nivel": (75, 95), "temperatura": (22, 28), "ph": (7.0, 8.0)},
+    "molly":     {"nivel": (75, 95), "temperatura": (24, 28), "ph": (7.2, 8.2)},
+    "corydora":  {"nivel": (75, 95), "temperatura": (22, 28), "ph": (7.0, 8.0)},
+    "disco":     {"nivel": (75, 95), "temperatura": (26, 30), "ph": (5.0, 7.8)},
+    "betta":     {"nivel": (75, 95), "temperatura": (24, 30), "ph": (6.0, 7.5)},
+    "anjo":      {"nivel": (75, 95), "temperatura": (24, 30), "ph": (6.0, 7.5)},
+    "ramirezi":  {"nivel": (75, 95), "temperatura": (24, 28), "ph": (5.0, 7.0)},
+    "zebra":     {"nivel": (75, 95), "temperatura": (20, 26), "ph": (6.0, 7.8)},
+}
+
+# Espécie de cada aquário (a distribuição é escolha tua)
+ESPECIE_AQUARIO = {1: "guppy", 2: "neon", 3: "platy", 4: "molly", 5: "corydora",
+                   6: "disco", 7: "betta", 8: "anjo", 9: "ramirezi", 10: "zebra"}
+
+# Devolve (mínimo, máximo) de um parâmetro para um dado aquário
+def limites(numero, parametro):
+    especie = ESPECIE_AQUARIO[numero]
+    return LIMITES_ESPECIE[especie][parametro]
+
+# Quanto o valor pode variar de uma leitura para a seguinte (fração da largura do intervalo permitido). Suposição de simulação: a temperatura e o pH mudam devagar, o nível muda mais depressa.
+PASSO_VALOR = {"nivel": 0.10, "temperatura": 0.05, "ph": 0.05}
+
+# Eventos forçados para o teste T3: (aquário, parâmetro): (instante da simulação em s, valor forçado)
+EVENTOS_FORCADOS = {(8, "nivel"): (40, 60.0)}
