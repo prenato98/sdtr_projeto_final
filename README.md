@@ -24,7 +24,8 @@ Simulação em Python de um sistema de monitorização de 10 aquários, com medi
 ## Estrutura do repositório
 
 - `docs/` — documentação (guião da Fase I, registo do uso de IA)
-- `code/` — código
+- `code/` — código do nó, central e simulador e ficheiro de configuração
+- `results/` — ficheiros CSV das medições e gráficos
 
 ## Estado
 
@@ -43,24 +44,57 @@ Em desenvolvimento.
 
 - [x] Nó do aquário: gera leituras de nível, temperatura e pH e publica-as no broker
 - [x] Simular o tempo de leitura dos sensores e o atraso do Wi-Fi (locais A e B)
+- [x] Simulador que arranca os 10 nós ao mesmo tempo
+- [x] Limites de alarme por espécie
 - [x] Configurar o broker Mosquitto
-- [ ] Central de alarmes: compara as leituras com os limites
+- [x] Central de alarmes: compara as leituras com os limites
 - [ ] Central de alarmes: deteta nós em silêncio (3 períodos sem mensagem)
-- [ ] Central de alarmes: guarda o histórico
+- [x] Central de alarmes: guarda o histórico
 - [ ] Notificação de alarme (simulada)
 - [ ] Protótipo de aplicação do utilizador (se houver tempo)
+- [ ] Central de alarmes: histerese para evitar alarmes repetidos junto ao limite
 
 **Testes e medições**
 
-- [ ] Medir latência, jitter e prazos cumpridos em pelo menos duas condições
-- [ ] Medir o QoS 1 (repetir a medição da A3)
-- [ ] Medir quanto tempo a central demora a verificar os limites
+- [ ] Medir latência, jitter e prazos cumpridos em pelo menos duas condições (local A e local B)
+- [ ] Alarme forçado: medir o tempo até ao alarme (T3)
+- [ ] Nó em silêncio: medir o tempo até à deteção (T4)
 
 **Entrega**
 
 - [ ] Relatório em PDF (máximo 15 páginas)
 - [ ] Vídeo de demonstração (máximo 3 minutos)
 - [ ] Declaração de utilização de IA
+
+## Espécies e limites de alarme
+
+Cada aquário tem uma espécie, e cada espécie tem os seus limites de temperatura e de pH. Fonte: artigo "Peixes de aquário: as dez espécies favoritas" (zooplus.pt). A temperatura vem no artigo só como "graus"; assumimos °C.
+
+| Aquário | Espécie     | Temperatura (mín–máx)                       | pH (mín–máx) |
+| ------- | ----------- | ------------------------------------------- | ------------ |
+| 1       | Guppy       | 24–27                                       | 6,0–7,5      |
+| 2       | Tetra néon  | 20–26                                       | 5,0–6,8      |
+| 3       | Platy       | 22–28                                       | 7,0–8,0      |
+| 4       | Molly negro | 24–28                                       | 7,2–8,2      |
+| 5       | Corydora    | 22–28 (valor para "a maioria das espécies") | 7,0–8,0      |
+| 6       | Acará-disco | 26–30                                       | 5,0–7,8      |
+| 7       | Peixe betta | 24–30                                       | 6,0–7,5      |
+| 8       | Peixe-anjo  | 24–30                                       | 6,0–7,5      |
+| 9       | Ramirezi    | 24–28                                       | 5,0–7,0      |
+| 10      | Peixe-zebra | 20–26                                       | 6,0–7,8      |
+
+O artigo não fala do nível da água. O limite do nível (75 a 95, igual para todas as espécies) é uma suposição.
+
+## Como variam os valores simulados
+
+- Cada parâmetro de cada aquário começa no meio do intervalo permitido para a espécie.
+- A cada leitura, o valor soma ou subtrai uma pequena variação, que é uma fração da largura do intervalo: nível 10%, temperatura 5%, pH 5% (`PASSO_VALOR` no config.py).
+- Estas frações são escolhas minhas para a simulação. Não são medições de aquários reais.
+- Os valores só saem dos limites por acaso, ou quando um evento é forçado (para o teste T3).
+
+## Tempos de processamento (estimativas)
+
+Os tempos de processamento no nó (nível 30 ms, temperatura 60 ms, pH 100 ms) vêm da Tabela 4 da Fase I. Os tempos da rede entre broker e central (50 ms), do processamento na central e da notificação (400 ms) vêm da Tabela 3 da Fase I. São estimativas, não medições.
 
 ## Utilização de IA
 
