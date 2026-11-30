@@ -2,6 +2,7 @@
 import paho.mqtt.client as mqtt
 import time
 import random
+
 import config
 
 #Definir atraso de rede para um aquário no local A ou B
@@ -17,6 +18,8 @@ def ler_e_enviar(no_aquario, numero, local, parametro):
     tempo_inicio = time.perf_counter_ns()
     #O tempo que o sensor de determinado parâmetro demora a medir
     time.sleep(config.LEITURA_S[parametro])
+    # o ESP32 processa a leitura
+    time.sleep(config.PROCESSAMENTO_S[parametro])
     #Leitura dos valores limite por parâmetro
     minimo, maximo = config.VALORES[parametro] 
     #Define um valor aleatório entre os limites do parâmetro, com 2 casas decimais
