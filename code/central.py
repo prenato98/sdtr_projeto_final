@@ -46,6 +46,8 @@ def on_message(client, userdata, msg):
     #Criação de identificador múmero de aquário-parametro
     aq_parametro = (numero, parametro)
     fora_dos_limites = valor < minimo or valor > maximo
+    margem_histerese = (maximo - minimo) * config.HISTERESE
+    normalizar_hist = valor >= minimo + margem_histerese and valor <= maximo - margem_histerese
     #Verificação de ativação de alarme
     alarme_ativo = alarme_on.get(aq_parametro, False)
     #Deteção se houve ou não alarme - para CSV
@@ -56,7 +58,7 @@ def on_message(client, userdata, msg):
         alarme_novo = "sim"
         print(f"ALARME: aquário {numero} ({especie}), {parametro} = {valor} fora dos limites ({minimo} a {maximo}) [{latencia_ms:.0f} ms desde o início da leitura]")
     #Valores voltaram a estar dentro dos limites
-    if not fora_dos_limites and alarme_ativo:
+    if normalizar_hist and alarme_ativo:
         alarme_on[aq_parametro] = False
         print(f"NORMAL: aquário {numero} ({especie}), {parametro} = {valor} voltou aos limites")
     #Deteção do local - para CSV

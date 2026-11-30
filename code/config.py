@@ -57,8 +57,11 @@ def limites(numero, parametro):
     especie = ESPECIE_AQUARIO[numero]
     return LIMITES_ESPECIE[especie][parametro]
 
-# Quanto o valor pode variar de uma leitura para a seguinte (fração da largura do intervalo permitido). Suposição de simulação: a temperatura e o pH mudam devagar, o nível muda mais depressa.
+# Quanto o valor pode variar de uma leitura para a seguinte: 10% (nível) e 5% (temperatura e pH) da diferença entre os limites máximo e mínimo (Nível: 2 pontos percentuais, Temperatura: entre 0.15ºC e 0.3ºC, pH: entre 0.05 e 0.14). Suposição de simulação: a temperatura e o pH mudam devagar, o nível muda mais depressa.
 PASSO_VALOR = {"nivel": 0.10, "temperatura": 0.05, "ph": 0.05}
 
 # Eventos forçados para o teste T3: (aquário, parâmetro): (instante da simulação em s, valor forçado)
 EVENTOS_FORCADOS = {(8, "nivel"): (40, 60.0)}
+
+# Margem de histerese: o valor só é dado como normal quando volta para dentro dos limites por uma margem de segurança (5% da diferença entre os limites máximo e mínimo - Nível: 1 ponto percentual, Temperatura: entre 0.15ºC e 0.3ºC, pH: entre 0.05 e 0.1)
+HISTERESE = 0.05
