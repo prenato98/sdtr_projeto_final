@@ -44,15 +44,15 @@ Em desenvolvimento.
 
 - [x] Nó do aquário: gera leituras de nível, temperatura e pH e publica-as no broker
 - [x] Simular o tempo de leitura dos sensores e o atraso do Wi-Fi (locais A e B)
+- [x] Configurar o broker Mosquitto
 - [x] Simulador que arranca os 10 nós ao mesmo tempo
 - [x] Limites de alarme por espécie
-- [x] Configurar o broker Mosquitto
 - [x] Central de alarmes: compara as leituras com os limites
-- [ ] Central de alarmes: deteta nós em silêncio (3 períodos sem mensagem)
+- [x] Central de alarmes: histerese para evitar alarmes repetidos junto ao limite
+- [x] Central de alarmes: deteta nós em silêncio (3 períodos sem mensagem)
 - [x] Central de alarmes: guarda o histórico
-- [ ] Notificação de alarme (simulada)
-- [ ] Protótipo de aplicação do utilizador (se houver tempo)
-- [ ] Central de alarmes: histerese para evitar alarmes repetidos junto ao limite
+- [x] Notificação de alarme (simulada)
+- [ ] Central: simular a rede broker-central e o processamento
 
 **Testes e medições**
 

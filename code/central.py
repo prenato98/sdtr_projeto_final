@@ -23,6 +23,10 @@ contador_alarmes = 0
 #Variável para guardar o estado dos alarmes (histerese)
 alarme_on = {}
 
+#Instante da última mensagem recebida de cada sensor (em ns) e estado de silêncio de cada um
+ultima_rececao = {}
+silencioso = {}
+
 #Corre quando a ligação ao broker fica estabelecida. A subscrição é feita aqui para ser refeita se a ligação se perder e voltar.
 def on_connect(client, userdata, flags, reason_code, properties):
     print("Central ligada ao broker:", reason_code)
@@ -38,10 +42,41 @@ def enviar_notificacao(id_alarme, numero, especie, parametro, valor, tipo, tempo
     #Hora atribuída pela central
     hora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     #Output da notificação
-    print(f"NOTIFICAÇÃO #{id_alarme}: aquário {numero} ({especie}), {parametro} = {valor}, {hora} [{latencia_ms:.0f} ms desde o início da leitura]")
+        #Nos alarmes de valor conta-se desde o início da leitura; nos nós parados, desde a última mensagem
+    referencia = "desde o início da leitura"
+    if tipo == "no_parado":
+        referencia = "desde a última mensagem"
+    print(f"NOTIFICAÇÃO #{id_alarme}: aquário {numero} ({especie}), {parametro} = {valor}, {hora} [{latencia_ms:.0f} ms {referencia}]")
     #Inserção da notificação enviada no CSV
     escritor_alarmes.writerow([id_alarme, hora, numero, especie, parametro, valor, tipo, round(latencia_ms, 3)])
     ficheiro_alarmes.flush()
+
+#Corre numa thread à parte: de 5 em 5 segundos verifica se há sensores em silêncio e quais
+def ciclo_verificacao():
+    global contador_alarmes
+    while True:
+        #Delay de 5 segundos
+        time.sleep(config.VERIFICACAO_S)
+        #Definição de variável do instante atual
+        agora = time.perf_counter_ns()
+        #Cria uma lista temporária para receber todas as últimas receções
+        for aq_parametro in list(ultima_rececao):
+            #Separação dos dados em "número de aquário" e "nome do parâmetro"
+            numero, parametro = aq_parametro
+            #Cálculo do tempo de silêncio do nó
+            silencio_s = (agora - ultima_rececao[aq_parametro]) / 1000000000
+            #Tempo máximo de silêncio (3*período do parâmetro)
+            limite_s = config.PERIODOS_SILENCIO * config.PERIODO_S[parametro]
+            #Condição: passaram 3 períodos sem mensagem e ainda não foi enviado aviso
+            if silencio_s > limite_s and not silencioso.get(aq_parametro, False):
+                silencioso[aq_parametro] = True
+                especie = config.ESPECIE_AQUARIO[int(numero)]
+                #Alerta de nó silencioso
+                print(f"NÓ PARADO: aquário {numero} ({especie}), {parametro} sem mensagens há {silencio_s:.1f} s")
+                #Cria id de notificação
+                contador_alarmes = contador_alarmes + 1
+                #A notificação é enviada após o atraso do serviço de notificação, sem parar o funcionamento da central
+                threading.Timer(config.NOTIFICACAO_S, enviar_notificacao, args=(contador_alarmes, numero, especie, parametro, "-", "no_parado", ultima_rececao[aq_parametro])).start()
 
 #Ativa quando recebe uma mensagem
 def on_message(client, userdata, msg):
@@ -65,8 +100,15 @@ def on_message(client, userdata, msg):
     #Vai buscar a espécie correspondente ao número do aquário
     especie = config.ESPECIE_AQUARIO[int(numero)]
 
-    #Criação de identificador múmero de aquário-parametro
+    #Criação de identificador número de aquário-parametro
     aq_parametro = (numero, parametro)
+    #Guarda a hora desta mensagem
+    ultima_rececao[aq_parametro] = tempo_rececao
+    #Se o sensor estava em silêncio, volta a receber
+    if silencioso.get(aq_parametro, False):
+        silencioso[aq_parametro] = False
+        print(f"RETOMOU: aquário {numero}, {parametro} voltou a enviar")
+
     fora_dos_limites = valor < minimo or valor > maximo
     margem_histerese = (maximo - minimo) * config.HISTERESE
     normalizar_hist = valor >= minimo + margem_histerese and valor <= maximo - margem_histerese
@@ -110,6 +152,8 @@ central.connect("localhost", 1883)
 
 #Fica sempre à espera de mensagens e permite interromper com Ctrl+C sem mostrar erros
 try:
+    #Arranca a verificação dos nós em silêncio numa thread à parte (daemon: termina com o programa)
+    threading.Thread(target=ciclo_verificacao, daemon=True).start()
     central.loop_forever()
 except KeyboardInterrupt:
     pass

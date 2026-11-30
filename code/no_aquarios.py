@@ -55,8 +55,36 @@ def correr_no_aquario(numero, local, duracao_s):
     for parametro in config.PERIODO_S:
         minimo, maximo = config.limites(numero, parametro)
         valor_atual[parametro] = (minimo + maximo) / 2
+    #Janela de paragem deste nó, se houver (None se este nó não pára)
+    paragem = config.PARAGENS_NO.get(numero)
+    #Diz se o nó está parado neste momento
+    parado = False
     #Repete durante o tempo definido
     while duracao_s is None or time.perf_counter() - inicio < duracao_s:
+        #Teste T4: dentro da janela de paragem o nó não lê nem envia
+        #Verifica quanto tempo passou desde o arranque do nó
+        decorrido = time.perf_counter() - inicio
+        #Verifica se tem tempo de paragem definido
+        if paragem is not None:
+            #Separa em dois valores: o de início de paragem e fim de paragem/retoma
+            para_em, retoma_em = paragem
+            #Verifica se está dentro do tempo de paragem e se há retoma. O nó fica parado se o decorrido for inferior ao tempo de retoma ou se não houver tempo de retoma. 
+            if decorrido >= para_em and (retoma_em is None or decorrido < retoma_em):
+                #Verifica o estado da variável parado
+                if not parado:
+                    #Envia informação de paragem
+                    print("Nó", numero, "parou de enviar")
+                    #Troca o estado para parado, para enviar informação apenas uma vez
+                    parado = True
+                time.sleep(0.01)
+                continue
+            #Verifica se já chegou ao instante de retoma e reativa se o estado do nó for "parado"
+            if parado:
+                print("Nó", numero, "voltou a enviar")
+                parado = False
+                #Acertar a hora marcada
+                for parametro in config.PERIODO_S:
+                    proxima[parametro] = time.perf_counter()
         # Vê cada parâmetro, um de cada vez (como o ESP32, que lê à vez).
         for parametro in config.PERIODO_S:
             #Chegando ao período do parâmetro, lê o sensor e envia a leitura
