@@ -1,9 +1,10 @@
-#Importação da biblioteca MQTT (comunicação com o broker), time (para medir o tempo de transmissão de mensagens), csv (para registar cada envio de mensagens), threading (para correr 10 nós ao mesmo tempo) e datetime (para incorporar as timestamps nas notificações)
+#Importação da biblioteca MQTT (comunicação com o broker), time (para medir o tempo de transmissão de mensagens), csv (para registar cada envio de mensagens), threading (para correr 10 nós ao mesmo tempo), datetime (para incorporar as timestamps nas notificações) e queue (para simular o tempo de envio entre broker e central e processamentos da central)
 import paho.mqtt.client as mqtt
 import time
 import csv
 import threading
 from datetime import datetime
+import queue
 
 #Ficheiros do projeto: config (parâmetros do sistema)
 import config
@@ -26,6 +27,9 @@ alarme_on = {}
 #Instante da última mensagem recebida de cada sensor (em ns) e estado de silêncio de cada um
 ultima_rececao = {}
 silencioso = {}
+
+#Fila onde as mensagens esperam pela vez de serem processadas pela central
+fila_mensagens = queue.Queue()
 
 #Corre quando a ligação ao broker fica estabelecida. A subscrição é feita aqui para ser refeita se a ligação se perder e voltar.
 def on_connect(client, userdata, flags, reason_code, properties):
@@ -79,9 +83,9 @@ def ciclo_verificacao():
                 threading.Timer(config.NOTIFICACAO_S, enviar_notificacao, args=(contador_alarmes, numero, especie, parametro, "-", "no_parado", ultima_rececao[aq_parametro])).start()
 
 #Ativa quando recebe uma mensagem
-def on_message(client, userdata, msg):
+def tratar_mensagem(msg):
     global contador_alarmes
-    #recebe informação do tempo antes do resto da função, para o tempo de processamento da função não ter influência no resultado
+    #Instante em que a central termina de receber e processar a mensagem (inclui a rede e o processamento simulados)
     tempo_rececao = time.perf_counter_ns()
     #Conteúdo chega em bytes e é decodificado para string. O split separa os valores do tempo, para ambas poderem ser trabalhadas. [0] é o valor e [1] é o instante de envio. 
     partes = msg.payload.decode().split(";")
@@ -142,6 +146,18 @@ def on_message(client, userdata, msg):
     escritor_csv.writerow([numero, especie, local, parametro, valor, round(latencia_ms, 3), fora, alarme_novo])
     ficheiro_csv.flush()
 
+#Chega do broker: simula a rede broker-central e põe a mensagem na fila
+def on_message(client, userdata, msg):
+    threading.Timer(config.REDE_BROKER_CENTRAL_S, fila_mensagens.put, args=(msg,)).start()
+
+#Processa as mensagens da fila, uma de cada vez, como a central real
+def processar_mensagens():
+    while True:
+        msg = fila_mensagens.get()
+        parametro = msg.topic.split("/")[2]
+        time.sleep(config.PROCESSAMENTO_CENTRAL_S[parametro])
+        tratar_mensagem(msg)
+
 # Cria o cliente MQTT: é a central de alarmes.
 central = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 # Diz à biblioteca quais as funções a chamar em cada situação.
@@ -152,6 +168,8 @@ central.connect("localhost", 1883)
 
 #Fica sempre à espera de mensagens e permite interromper com Ctrl+C sem mostrar erros
 try:
+    #Arranca o processamento de mensagens numa thread à parte (daemon: termina com o programa)
+    threading.Thread(target=processar_mensagens, daemon=True).start()
     #Arranca a verificação dos nós em silêncio numa thread à parte (daemon: termina com o programa)
     threading.Thread(target=ciclo_verificacao, daemon=True).start()
     central.loop_forever()

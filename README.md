@@ -52,13 +52,13 @@ Em desenvolvimento.
 - [x] Central de alarmes: deteta nós em silêncio (3 períodos sem mensagem)
 - [x] Central de alarmes: guarda o histórico
 - [x] Notificação de alarme (simulada)
-- [ ] Central: simular a rede broker-central e o processamento
+- [x] Central: simular a rede broker-central e o processamento
 
 **Testes e medições**
 
 - [ ] Medir latência, jitter e prazos cumpridos em pelo menos duas condições (local A e local B)
-- [ ] Alarme forçado: medir o tempo até ao alarme (T3)
-- [ ] Nó em silêncio: medir o tempo até à deteção (T4)
+- [x] Alarme forçado: medir o tempo até ao alarme (T3)
+- [x] Nó em silêncio: medir o tempo até à deteção (T4)
 
 **Entrega**
 
