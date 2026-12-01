@@ -60,6 +60,8 @@ Código e medições concluídos. Falta o relatório, o vídeo e a declaração 
 - [x] Alarme forçado: medir o tempo até ao alarme (T3)
 - [x] Nó em silêncio: medir o tempo até à deteção (T4)
 - [x] Script de análise (code/analise.py)
+- [x] Verificação dos requisitos R1, R2 e R5 (code/verificar_requisitos.py)
+- [x] QoS 0, 1 e 2: comparar a latência (T9)
 
 **Entrega**
 

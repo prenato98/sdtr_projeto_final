@@ -2,6 +2,8 @@
 BROKER = "localhost"
 PORTA = 1883
 QOS = 1                      # QoS das leituras (decisão da Fase I)
+#QOS = 0                      # QoS Teste 9
+#QOS = 2                      # QoS Teste 9
 
 # ---- Aquários ----
 NUM_AQUARIOS = 10
