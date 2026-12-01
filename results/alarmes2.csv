@@ -1,0 +1,21 @@
+id,hora,aquario,especie,parametro,valor,tipo,latencia_ate_notificacao_ms
+1,2026-11-30 23:40:31,001,guppy,nivel,61.48,limite,627.779
+2,2026-11-30 23:40:35,002,neon,nivel,61.33,limite,614.736
+3,2026-11-30 23:40:41,003,platy,nivel,59.35,limite,595.735
+4,2026-11-30 23:40:44,004,molly,nivel,60.33,limite,601.057
+5,2026-11-30 23:40:52,005,corydora,nivel,61.36,limite,598.84
+6,2026-11-30 23:40:54,006,disco,nivel,61.55,limite,671.288
+7,2026-11-30 23:41:00,007,betta,nivel,61.86,limite,586.028
+8,2026-11-30 23:41:05,008,anjo,nivel,59.26,limite,645.723
+9,2026-11-30 23:41:11,009,ramirezi,nivel,59.66,limite,593.144
+10,2026-11-30 23:41:16,010,zebra,nivel,61.08,limite,597.531
+15,2026-11-30 23:42:24,002,neon,nivel,-,no_parado,18956.645
+13,2026-11-30 23:42:24,007,betta,nivel,-,no_parado,19298.731
+18,2026-11-30 23:42:24,001,guppy,nivel,-,no_parado,18555.128
+20,2026-11-30 23:42:24,005,corydora,nivel,-,no_parado,16963.235
+14,2026-11-30 23:42:24,008,anjo,nivel,-,no_parado,19172.675
+16,2026-11-30 23:42:24,003,platy,nivel,-,no_parado,18618.024
+17,2026-11-30 23:42:24,009,ramirezi,nivel,-,no_parado,18648.24
+12,2026-11-30 23:42:24,004,molly,nivel,-,no_parado,19898.34
+11,2026-11-30 23:42:24,006,disco,nivel,-,no_parado,20251.686
+19,2026-11-30 23:42:24,010,zebra,nivel,-,no_parado,18309.17

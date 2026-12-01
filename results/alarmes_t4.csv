@@ -1,0 +1,6 @@
+id,hora,aquario,especie,parametro,valor,tipo,latencia_ate_notificacao_ms
+1,2026-12-01 00:07:06,010,zebra,nivel,-,no_parado,15439.008
+2,2026-12-01 00:08:21,010,zebra,temperatura,-,no_parado,94626.526
+3,2026-12-01 00:09:12,002,neon,nivel,96.33,limite,588.796
+4,2026-12-01 00:09:51,010,zebra,ph,-,no_parado,183418.925
+5,2026-12-01 00:09:52,002,neon,nivel,95.16,limite,598.159

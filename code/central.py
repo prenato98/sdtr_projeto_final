@@ -10,12 +10,12 @@ import queue
 import config
 
 #Ficheiro com o histórico das leituras recebidas
-ficheiro_csv = open("results/medicoes.csv", "w", newline="", encoding="utf-8")
+ficheiro_csv = open("results/medicoes_t4.csv", "w", newline="", encoding="utf-8")
 escritor_csv = csv.writer(ficheiro_csv)
 escritor_csv.writerow(["aquario", "especie", "local", "parametro", "valor", "latencia_ms", "fora_dos_limites", "alarme"])
 
 #Ficheiro com o histórico das notificações (alarmes)
-ficheiro_alarmes = open("results/alarmes.csv", "w", newline="", encoding="utf-8")
+ficheiro_alarmes = open("results/alarmes_t4.csv", "w", newline="", encoding="utf-8")
 escritor_alarmes = csv.writer(ficheiro_alarmes)
 escritor_alarmes.writerow(["id", "hora", "aquario", "especie", "parametro", "valor", "tipo", "latencia_ate_notificacao_ms"])
 #Número da próxima notificação

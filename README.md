@@ -25,11 +25,11 @@ Simulação em Python de um sistema de monitorização de 10 aquários, com medi
 
 - `docs/` — documentação (guião da Fase I, registo do uso de IA)
 - `code/` — código do nó, central e simulador e ficheiro de configuração
-- `results/` — ficheiros CSV das medições e gráficos
+- `results/` — ficheiros CSV das medições (5 corridas, T4) e o resultado da análise (`analise.txt`)
 
 ## Estado
 
-Em desenvolvimento.
+Código e medições concluídos. Falta o relatório, o vídeo e a declaração de IA.
 
 ## Tarefas
 
@@ -38,7 +38,7 @@ Em desenvolvimento.
 - [x] Repositório criado com a estrutura inicial
 - [x] Parâmetros da simulação (`docs/parametros.md`)
 
-### Por fazer
+### Lista de tarefas
 
 **Implementação**
 
@@ -56,9 +56,10 @@ Em desenvolvimento.
 
 **Testes e medições**
 
-- [ ] Medir latência, jitter e prazos cumpridos em pelo menos duas condições (local A e local B)
+- [x] Medir latência, jitter e prazos cumpridos em pelo menos duas condições (local A e local B)
 - [x] Alarme forçado: medir o tempo até ao alarme (T3)
 - [x] Nó em silêncio: medir o tempo até à deteção (T4)
+- [x] Script de análise (code/analise.py)
 
 **Entrega**
 
@@ -83,7 +84,7 @@ Cada aquário tem uma espécie, e cada espécie tem os seus limites de temperatu
 | 9       | Ramirezi    | 24–28                                       | 5,0–7,0      |
 | 10      | Peixe-zebra | 20–26                                       | 6,0–7,8      |
 
-O artigo não fala do nível da água. O limite do nível (75 a 95, igual para todas as espécies) é uma suposição.
+O artigo não fala do nível da água. O limite do nível (75 a 95, igual para todas as espécies) é uma suposição. Assumi também que o nível é uma percentagem da capacidade do aquário.
 
 ## Como variam os valores simulados
 
@@ -94,8 +95,18 @@ O artigo não fala do nível da água. O limite do nível (75 a 95, igual para t
 
 ## Tempos de processamento (estimativas)
 
-Os tempos de processamento no nó (nível 30 ms, temperatura 60 ms, pH 100 ms) vêm da Tabela 4 da Fase I. Os tempos da rede entre broker e central (50 ms), do processamento na central e da notificação (400 ms) vêm da Tabela 3 da Fase I. São estimativas, não medições.
+Os tempos de processamento no nó (nível 30 ms, temperatura 60 ms, pH 100 ms) vêm da Tabela 4 da Fase I. Os tempos da rede entre broker e central (50 ms), do processamento na central e da notificação (400 ms) vêm da Tabela 4 da Fase I. São estimativas, não medições.
+
+## Como correr
+
+Requisitos: Python 3, `pip install paho-mqtt` e o broker Mosquitto a correr em localhost:1883.
+
+1. Num terminal: `python -u code\central.py`
+2. Noutro terminal: `python code\simulador.py` (10 nós durante 120 s)
+3. Análise das medições: `python code\analise.py`
+
+Os parâmetros (períodos, limites, atrasos, eventos forçados, paragens de nós) estão todos em `code/config.py`.
 
 ## Utilização de IA
 
-Nível 4 (utilização plena de IA). O registo de cada utilização está em `docs/ia.md`.
+Nível 4 (utilização plena de IA). O registo de cada utilização está em `docs/iteracoes_ia.md`.

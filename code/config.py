@@ -61,7 +61,8 @@ def limites(numero, parametro):
 PASSO_VALOR = {"nivel": 0.10, "temperatura": 0.05, "ph": 0.05}
 
 # Eventos forçados para o teste T3: (aquário, parâmetro): (instante da simulação em s, valor forçado)
-EVENTOS_FORCADOS = {(8, "nivel"): (40, 60.0)}
+#EVENTOS_FORCADOS = {}
+EVENTOS_FORCADOS = {(1,"nivel"):(20,60.0),(2,"nivel"):(25,60.0),(3,"nivel"):(30,60.0),(4,"nivel"):(35,60.0),(5,"nivel"):(40,60.0),(6,"nivel"):(45,60.0),(7,"nivel"):(50,60.0),(8,"nivel"):(55,60.0),(9,"nivel"):(60,60.0),(10,"nivel"):(65,60.0)}
 
 # Margem de histerese: o valor só é dado como normal quando volta para dentro dos limites por uma margem de segurança (5% da diferença entre os limites máximo e mínimo - Nível: 1 ponto percentual, Temperatura: entre 0.15ºC e 0.3ºC, pH: entre 0.05 e 0.14)
 HISTERESE = 0.05
@@ -70,4 +71,5 @@ HISTERESE = 0.05
 VERIFICACAO_S = 5
 
 # Teste T4: aquário que deixa de enviar: (instante em que pára, instante em que volta a enviar), em segundos desde o arranque do nó. Com None, nunca volta a enviar.
-PARAGENS_NO = {10: (10, 100)}
+PARAGENS_NO = {}
+#PARAGENS_NO = {10: (10, None)}
